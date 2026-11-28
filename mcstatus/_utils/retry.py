@@ -15,7 +15,7 @@ P = ParamSpec("P")
 P2 = ParamSpec("P2")
 
 
-def retry(tries: int, exceptions: tuple[type[BaseException]] = (Exception,)) -> Callable[[Callable[P, R]], Callable[P, R]]:
+def retry(tries: int, exceptions: tuple[type[BaseException]] = (Exception,)) -> Callable[[Callable[P, R]], Callable[P, R]]:  # ruff: ignore[complex-structure]
     """Decorator that re-runs given function ``tries`` times if error occurs.
 
     The amount of tries will either be the value given to the decorator,
@@ -36,6 +36,9 @@ def retry(tries: int, exceptions: tuple[type[BaseException]] = (Exception,)) -> 
             tries: int = tries,  # pyright: ignore[reportGeneralTypeIssues] # No support for adding kw-only args
             **kwargs: P.kwargs,
         ) -> R:
+            if tries <= 0:
+                raise ValueError("Argument 'tries' has to be a positive number")
+
             last_exc: BaseException
             for _ in range(tries):
                 try:
@@ -51,6 +54,9 @@ def retry(tries: int, exceptions: tuple[type[BaseException]] = (Exception,)) -> 
             tries: int = tries,  # pyright: ignore[reportGeneralTypeIssues] # No support for adding kw-only args
             **kwargs: P.kwargs,
         ) -> R:
+            if tries <= 0:
+                raise ValueError("Argument 'tries' has to be a positive number")
+
             last_exc: BaseException
             for _ in range(tries):
                 try:

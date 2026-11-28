@@ -64,3 +64,21 @@ def test_async_fail():
     # We should get the last exception on failure (not OSError)
     with pytest.raises(RuntimeError, match=r"^Second error$"):
         async_decorator(func)()
+
+
+def test_negative_tries():
+    @retry(tries=1)
+    def func(tries: int):
+        pytest.fail("Should not be reached")
+
+    with pytest.raises(ValueError, match=r"^Argument 'tries' has to be a positive number$"):
+        func(tries=0)
+
+
+def test_async_negative_tries():
+    @retry(tries=1)
+    async def func(tries: int):  # should be async without await # ruff: ignore[unused-async]
+        pytest.fail("Should not be reached")
+
+    with pytest.raises(ValueError, match=r"^Argument 'tries' has to be a positive number$"):
+        async_decorator(func)(tries=0)
