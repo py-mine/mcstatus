@@ -185,6 +185,7 @@ ignore = [
 
   "assert",
   "compare-to-empty-string", # Explicit comparison against empty string (already falsy)
+  "complex-structure",
   "magic-value-comparison",
   "missing-copyright-notice",
   "missing-todo-author",
