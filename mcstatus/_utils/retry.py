@@ -15,7 +15,7 @@ P = ParamSpec("P")
 P2 = ParamSpec("P2")
 
 
-def retry(tries: int, exceptions: tuple[type[BaseException]] = (Exception,)) -> Callable[[Callable[P, R]], Callable[P, R]]:  # ruff: ignore[complex-structure]
+def retry(tries: int, exceptions: tuple[type[BaseException]] = (Exception,)) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """Decorator that re-runs given function ``tries`` times if error occurs.
 
     The amount of tries will either be the value given to the decorator,
