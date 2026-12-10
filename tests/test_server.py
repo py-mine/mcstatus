@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import socket
+import struct
 import threading
 import time
 from typing import TYPE_CHECKING, final
@@ -94,6 +96,49 @@ class TestBedrockServer:
         assert s.address.host == "example.org"
         assert s.address.port == 19132
         assert s.transport is BedrockTransport.AUTO
+
+    def test_status_from_ipv6_address(self):
+        """RakNet must take its socket family from the address it was given (#1237).
+
+        The datagram socket used to be hardcoded to ``AF_INET``, so an IPv6
+        address failed inside ``sendto`` with ``gaierror`` before a single packet
+        left the process: not a timeout, not a refusal, but a resolution failure
+        for an address that was already an IP literal.
+        """
+        try:
+            listener = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
+            listener.bind(("::1", 0))
+        except OSError:
+            pytest.skip("host has no IPv6 loopback")
+
+        port = listener.getsockname()[1]
+        payload = b"MCPE;Test;422;1.18.100500;1;69;1;world;Survival;"
+        pong = (
+            b"\x1c"
+            + bytes(8)
+            + bytes(8)
+            + bytes.fromhex("00ffff00fefefefefdfdfdfd12345678")
+            + struct.pack(">H", len(payload))
+            + payload
+        )
+
+        def serve():
+            try:
+                _data, addr = listener.recvfrom(2048)
+                _ = listener.sendto(pong, addr)
+            except OSError:  # the listener is closed when the test ends
+                return
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+        try:
+            status = BedrockServer.lookup(f"[::1]:{port}", transport=BedrockTransport.RAKNET).status()
+        finally:
+            listener.close()
+            thread.join(timeout=5)
+
+        assert status.version.protocol == 422
+        assert status.motd.to_plain() == "Test"
 
     def test_lookup_constructor_with_transport(self):
         s = BedrockServer.lookup("example.org", transport=BedrockTransport.NETHERNET)
