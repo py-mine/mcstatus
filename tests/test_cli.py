@@ -457,10 +457,12 @@ def test_json_bedrock_never_queries(mock_network_requests: None):
     with (
         patch_stdout_stderr() as (out, err),
         patch("mcstatus.server.JavaServer.query") as java_query,
+        patch("mcstatus.server.BedrockServer.query", create=True) as bedrock_query,
     ):
         assert main_under_test(["example.com", "--bedrock", "json"]) == 0
 
     java_query.assert_not_called()
+    bedrock_query.assert_not_called()
     data = json.loads(out.getvalue())
     assert data["online"] is True
     assert data["kind"] == "Bedrock"
@@ -474,10 +476,12 @@ def test_json_legacy_never_queries(mock_network_requests: None):
     with (
         patch_stdout_stderr() as (out, err),
         patch("mcstatus.server.JavaServer.query") as java_query,
+        patch("mcstatus.server.LegacyServer.query", create=True) as legacy_query,
     ):
         assert main_under_test(["example.com", "--legacy", "json"]) == 0
 
     java_query.assert_not_called()
+    legacy_query.assert_not_called()
     data = json.loads(out.getvalue())
     assert data["online"] is True
     assert data["kind"] == "Java (pre-1.7)"
