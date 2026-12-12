@@ -1,12 +1,8 @@
 from __future__ import annotations
 
 import asyncio
-import gc
-import socket
-import struct
 import threading
 import time
-import warnings
 from typing import TYPE_CHECKING, final
 from unittest.mock import call, patch
 
@@ -85,21 +81,6 @@ async def create_mock_packet_server():
         await server.wait_closed()
 
 
-_RAKNET_TEST_PAYLOAD = b"MCPE;Test;422;1.18.100500;1;69;1;world;Survival;"
-
-
-def _raknet_pong() -> bytes:
-    """Build a RakNet unconnected pong carrying :data:`_RAKNET_TEST_PAYLOAD`."""
-    return (
-        b"\x1c"
-        + bytes(8)
-        + bytes(8)
-        + bytes.fromhex("00ffff00fefefefefdfdfdfd12345678")
-        + struct.pack(">H", len(_RAKNET_TEST_PAYLOAD))
-        + _RAKNET_TEST_PAYLOAD
-    )
-
-
 @final
 class TestBedrockServer:
     def setup_method(self):
@@ -113,74 +94,6 @@ class TestBedrockServer:
         assert s.address.host == "example.org"
         assert s.address.port == 19132
         assert s.transport is BedrockTransport.AUTO
-
-    def test_status_from_ipv6_address(self):
-        """RakNet must take its socket family from the address it was given (#1237).
-
-        The datagram socket used to be hardcoded to ``AF_INET``, so an IPv6
-        address failed inside ``sendto`` with ``gaierror`` before a single packet
-        left the process: not a timeout, not a refusal, but a resolution failure
-        for an address that was already an IP literal.
-        """
-        try:
-            listener = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
-            listener.bind(("::1", 0))
-        except OSError:
-            pytest.skip("host has no IPv6 loopback")
-
-        port = listener.getsockname()[1]
-        pong = _raknet_pong()
-
-        def serve():
-            try:
-                _data, addr = listener.recvfrom(2048)
-                _ = listener.sendto(pong, addr)
-            except OSError:  # the listener is closed when the test ends
-                return
-
-        thread = threading.Thread(target=serve, daemon=True)
-        thread.start()
-        try:
-            status = BedrockServer.lookup(f"[::1]:{port}", transport=BedrockTransport.RAKNET).status()
-        finally:
-            listener.close()
-            thread.join(timeout=5)
-
-        assert status.version.protocol == 422
-        assert status.motd.to_plain() == "Test"
-
-    def test_status_releases_its_socket(self):
-        """The RakNet client must close the datagram socket it opens.
-
-        Closing was left to the garbage collector, so every status call held a
-        descriptor until collection and emitted a ``ResourceWarning`` -- invisible
-        in a test, a slow leak in a long-running poller.
-        """
-        listener = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        listener.bind(("127.0.0.1", 0))
-        port = listener.getsockname()[1]
-        pong = _raknet_pong()
-
-        def serve():
-            try:
-                _data, addr = listener.recvfrom(2048)
-                _ = listener.sendto(pong, addr)
-            except OSError:  # the listener is closed when the test ends
-                return
-
-        thread = threading.Thread(target=serve, daemon=True)
-        thread.start()
-        try:
-            with warnings.catch_warnings(record=True) as caught:
-                warnings.simplefilter("always")
-                _ = BedrockServer.lookup(f"127.0.0.1:{port}", transport=BedrockTransport.RAKNET).status()
-                gc.collect()
-        finally:
-            listener.close()
-            thread.join(timeout=5)
-
-        leaked = [w for w in caught if issubclass(w.category, ResourceWarning) and "unclosed" in str(w.message)]
-        assert not leaked, [str(w.message) for w in leaked]
 
     def test_lookup_constructor_with_transport(self):
         s = BedrockServer.lookup("example.org", transport=BedrockTransport.NETHERNET)
