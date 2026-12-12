@@ -148,7 +148,7 @@ class JavaServer(BaseJavaServer):
             connection,
             address=self.address,
             version=version,
-            ping_token=ping_token,  # pyright: ignore[reportArgumentType] # None is not assignable to int
+            ping_token=ping_token,  # pyrefly: ignore[bad-argument-type] # None is not assignable to int
         )
         java_client.handshake()
         return java_client.test_ping()
@@ -182,7 +182,7 @@ class JavaServer(BaseJavaServer):
             connection,
             address=self.address,
             version=version,
-            ping_token=ping_token,  # pyright: ignore[reportArgumentType] # None is not assignable to int
+            ping_token=ping_token,  # pyrefly: ignore[bad-argument-type] # None is not assignable to int
         )
         await java_client.handshake()
         ping = await java_client.test_ping()
@@ -212,7 +212,7 @@ class JavaServer(BaseJavaServer):
             connection,
             address=self.address,
             version=version,
-            ping_token=ping_token,  # pyright: ignore[reportArgumentType] # None is not assignable to int
+            ping_token=ping_token,  # pyrefly: ignore[bad-argument-type] # None is not assignable to int
         )
         java_client.handshake()
         result = java_client.read_status()
@@ -242,7 +242,7 @@ class JavaServer(BaseJavaServer):
             connection,
             address=self.address,
             version=version,
-            ping_token=ping_token,  # pyright: ignore[reportArgumentType] # None is not assignable to int
+            ping_token=ping_token,  # pyrefly: ignore[bad-argument-type] # None is not assignable to int
         )
         await java_client.handshake()
         result = await java_client.read_status()

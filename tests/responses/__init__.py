@@ -94,7 +94,7 @@ class BaseResponseTest(abc.ABC):
 
     @staticmethod
     def construct(class_: _T) -> _T:
-        instance: BaseResponseTest = class_()  # pyright: ignore[reportAssignmentType]
+        instance: BaseResponseTest = class_()
         instance._validate()
         for implementation_name, meet_dependencies in instance._dependency_table().items():
             if not meet_dependencies:

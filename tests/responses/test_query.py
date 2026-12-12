@@ -7,14 +7,19 @@ from mcstatus.responses import QueryPlayers, QueryResponse, QuerySoftware
 from mcstatus.responses._raw import RawQueryResponse
 from tests.responses import BaseResponseTest
 
+if t.TYPE_CHECKING:
+    from typing_extensions import override
+else:
+    override = lambda f: f  # ruff: ignore[lambda-assignment]
+
 
 @t.final
 @BaseResponseTest.construct
 class TestQueryResponse(BaseResponseTest):
     RAW: t.ClassVar[RawQueryResponse] = RawQueryResponse(
         hostname="A Minecraft Server",
-        gametype="GAME TYPE",  # pyright: ignore[reportArgumentType] # different from the hardcoded value
-        game_id="GAME ID",  # pyright: ignore[reportArgumentType] # different from the hardcoded value
+        gametype="GAME TYPE",  # pyrefly: ignore[bad-argument-type] # different from the hardcoded value
+        game_id="GAME ID",  # pyrefly: ignore[bad-argument-type] # different from the hardcoded value
         version="1.8",
         plugins="",
         map="world",
@@ -39,6 +44,7 @@ class TestQueryResponse(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @classmethod
+    @override
     def build(cls):
         return QueryResponse.build(raw=cls.RAW, players_list=cls.RAW_PLAYERS)
 
@@ -90,6 +96,7 @@ class TestQueryPlayers(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build():
         return QueryPlayers.build(
             raw={

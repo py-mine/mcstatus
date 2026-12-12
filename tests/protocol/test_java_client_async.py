@@ -15,7 +15,7 @@ class TestAsyncJavaClient:
     def setup_method(self):
         self.connection = AsyncBufferConnection()
         self.java_client = AsyncJavaClient(
-            self.connection,  # pyright: ignore[reportArgumentType]
+            self.connection,  # pyrefly: ignore[bad-argument-type]
             address=Address("localhost", 25565),
             version=44,
         )
