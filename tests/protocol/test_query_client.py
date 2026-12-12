@@ -10,7 +10,7 @@ from tests.protocol.helpers import SyncDatagramConnection
 class TestQueryClient:
     def setup_method(self):
         self.connection = SyncDatagramConnection()
-        self.query_client = QueryClient(self.connection)  # pyright: ignore[reportArgumentType]
+        self.query_client = QueryClient(self.connection)  # pyrefly: ignore[bad-argument-type]
 
     def test_handshake(self):
         self.connection.receive(bytearray.fromhex("090000000035373033353037373800"))
@@ -48,7 +48,7 @@ class TestQueryClient:
         }
         assert response.players.list == ["Dinnerbone", "Djinnibone", "Steve"]
 
-    def test_query_handles_unorderd_map_response(self):
+    def test_query_handles_unordered_map_response(self):
         self.connection.receive(
             bytearray(
                 b"\x00\x00\x00\x00\x00GeyserMC\x00\x80\x00hostname\x00Geyser\x00hostip\x001.1.1.1\x00plugins\x00\x00numplayers"

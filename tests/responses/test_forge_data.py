@@ -7,6 +7,11 @@ from mcstatus.responses._raw import RawForgeData, RawJavaResponse
 from mcstatus.responses.forge import ForgeData, ForgeDataChannel, ForgeDataMod
 from tests.responses import BaseResponseTest
 
+if t.TYPE_CHECKING:
+    from typing_extensions import override
+else:
+    override = lambda f: f  # ruff: ignore[lambda-assignment]
+
 JAVA_RAW_RESPONSE: RawJavaResponse = {
     "players": {"max": 20, "online": 0},
     "version": {"name": "1.8-pre1", "protocol": 44},
@@ -49,8 +54,9 @@ class TestForgeDataV1(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @classmethod
+    @override
     def build(cls) -> ForgeData:
-        return ForgeData.build(cls.RAW)  # pyright: ignore[reportArgumentType] # dict[str, Unknown] cannot be assigned to TypedDict
+        return ForgeData.build(cls.RAW)  # pyrefly: ignore[bad-argument-type] # dict[str, Unknown] cannot be assigned to TypedDict
 
 
 @t.final
@@ -76,8 +82,9 @@ class TestForgeDataV2(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @classmethod
+    @override
     def build(cls) -> ForgeData:
-        return ForgeData.build(cls.RAW)  # pyright: ignore[reportArgumentType] # dict[str, Unknown] cannot be assigned to TypedDict
+        return ForgeData.build(cls.RAW)  # pyrefly: ignore[bad-argument-type] # dict[str, Unknown] cannot be assigned to TypedDict
 
 
 @t.final
@@ -119,8 +126,9 @@ class TestForgeDataV3(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @classmethod
+    @override
     def build(cls) -> ForgeData:
-        return ForgeData.build(cls.RAW)  # pyright: ignore[reportArgumentType] # dict[str, Unknown] cannot be assigned to TypedDict
+        return ForgeData.build(cls.RAW)  # pyrefly: ignore[bad-argument-type] # dict[str, Unknown] cannot be assigned to TypedDict
 
 
 @t.final
@@ -554,6 +562,7 @@ class TestForgeData(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build() -> ForgeData:
         value = ForgeData.build(
             RawForgeData(
@@ -700,7 +709,7 @@ class TestForgeData(BaseResponseTest):
 def test_java_status_response_forge_data_is_none(key: str):
     # should not raise
     _ = JavaStatusResponse.build(
-        JAVA_RAW_RESPONSE | {key: None},  # pyright: ignore[reportArgumentType] # dict[str, Unknown] cannot be assigned to TypedDict
+        JAVA_RAW_RESPONSE | {key: None},  # pyrefly: ignore[bad-argument-type] # dict[str, Unknown] cannot be assigned to TypedDict
     )
 
 
@@ -713,5 +722,5 @@ def test_java_status_response_forge_data_is_none(key: str):
 )
 def test_java_status_response_forge_data(key: str, raw: bytes) -> None:
     assert JavaStatusResponse.build(
-        JAVA_RAW_RESPONSE | {key: raw},  # pyright: ignore[reportArgumentType] # dict[str, Unknown] cannot be assigned to TypedDict
-    ).forge_data == ForgeData.build(raw)  # pyright: ignore[reportArgumentType] # dict[str, Unknown] cannot be assigned to TypedDict
+        JAVA_RAW_RESPONSE | {key: raw},  # pyrefly: ignore[bad-argument-type] # dict[str, Unknown] cannot be assigned to TypedDict
+    ).forge_data == ForgeData.build(raw)  # pyrefly: ignore[bad-argument-type] # dict[str, Unknown] cannot be assigned to TypedDict

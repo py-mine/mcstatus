@@ -6,7 +6,7 @@ import json
 import socket
 import sys
 from functools import partial
-from typing import Any, TYPE_CHECKING, TypeAlias
+from typing import Any, TYPE_CHECKING, TypeAlias, cast
 
 import dns.resolver
 
@@ -45,7 +45,7 @@ def _kind(serv: SupportedServers) -> str:
         return "Java"
     if isinstance(serv, LegacyServer):
         return "Java (pre-1.7)"
-    if isinstance(serv, BedrockServer):  # pyright: ignore[reportUnnecessaryIsInstance] # be explicit
+    if isinstance(serv, BedrockServer):
         return "Bedrock"
     raise ValueError(f"unsupported server for kind: {serv}")
 
@@ -195,7 +195,7 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
 
     try:
         server = lookup(args.address)
-        return args.func(server)
+        return cast("int", args.func(server))
     except (socket.gaierror, dns.resolver.NoNameservers, ConnectionError, TimeoutError, ExceptionGroup) as e:
         # catch and hide traceback for expected user-facing errors
         print(f"Error: {e!r}", file=sys.stderr)

@@ -15,7 +15,7 @@ class TestJavaClient:
     def setup_method(self):
         self.connection = SyncBufferConnection()
         self.java_client = JavaClient(
-            self.connection,  # pyright: ignore[reportArgumentType]
+            self.connection,  # pyrefly: ignore[bad-argument-type]
             address=Address("localhost", 25565),
             version=44,
         )

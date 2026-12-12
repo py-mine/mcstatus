@@ -32,7 +32,7 @@ class BedrockRakNetClient:
     @staticmethod
     def parse_response(data: bytes, latency: float) -> BedrockStatusResponse:
         data = data[1:]
-        name_length = struct.unpack(">H", data[32:34])[0]
+        name_length: int = struct.unpack(">H", data[32:34])[0]
         decoded_data = data[34 : 34 + name_length].decode().split(";")
 
         return BedrockStatusResponse.build(decoded_data, latency)

@@ -6,6 +6,11 @@ from mcstatus.motd import Motd
 from mcstatus.responses import LegacyStatusPlayers, LegacyStatusResponse, LegacyStatusVersion
 from tests.responses import BaseResponseTest
 
+if t.TYPE_CHECKING:
+    from typing_extensions import override
+else:
+    override = lambda f: f  # ruff: ignore[lambda-assignment]
+
 
 @pytest.fixture(scope="module")
 def build():
@@ -35,6 +40,7 @@ class TestLegacyStatusResponse(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build(build: LegacyStatusResponse) -> LegacyStatusResponse:
         return build
 
@@ -54,6 +60,7 @@ class TestLegacyStatusPlayers(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build(build: LegacyStatusResponse) -> LegacyStatusPlayers:
         return build.players
 
@@ -65,5 +72,6 @@ class TestLegacyStatusVersion(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build(build: LegacyStatusResponse) -> LegacyStatusVersion:
         return build.version

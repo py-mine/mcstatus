@@ -47,8 +47,8 @@ default-groups = ["dev", "lint", "test", "docs"]
 dev = ["poethepoet~=0.49.0"]
 lint = [
   "pre-commit~=4.7.0",
+  "pyrefly~=1.6.0.dev4",
   "ruff~=0.17.0",
-  "basedpyright~=1.40.0",
   "typing-extensions~=4.16.0",
 ]
 test = [
@@ -67,7 +67,7 @@ release = ["hatchling~=1.33.0", "uv-dynamic-versioning~=0.14.0"]
 
 [tool.poe.tasks]
 _lint_ruff = "ruff check ."
-_lint_pyright = "basedpyright ."
+_lint_pyrefly = "pyrefly check ."
 
 [tool.poe.tasks.build]
 cmd = "uv build"
@@ -82,7 +82,7 @@ cmd = "ruff format"
 help = "Runs automatic formatting tools"
 
 [tool.poe.tasks.lint]
-sequence = ["_lint_pyright", "_lint_ruff"]
+sequence = ["_lint_pyrefly", "_lint_ruff"]
 help = "Runs linter tools"
 
 [tool.poe.tasks.pre-commit]
@@ -135,41 +135,34 @@ branch = true
 timid = false
 source = ["mcstatus"]
 
-[tool.basedpyright]
-pythonPlatform = "All"
-pythonVersion = "3.11"
-typeCheckingMode = "all"
+[tool.pyrefly]
+python-platform = "all"
+python-version = "3.11"
+preset = "all"
 
-# Diagnostic behavior settings
-strictListInference = false
-strictDictionaryInference = false
-strictSetInference = false
-strictParameterNoneValue = true
-analyzeUnannotatedFunctions = true
-enableTypeIgnoreComments = false
-enableExperimentalFeatures = false
+[tool.pyrefly.errors]
+explicit-any = false
+explicit-any-use = false
+implicit-bool = false
+partially-unknown-type = false
 
-# Diagnostic rules
-reportAny = false
-reportExplicitAny = false
-reportImplicitStringConcatenation = false
-reportUnreachable = "hint"
-reportUnusedParameter = "hint"
-reportUnannotatedClassAttribute = true        # might be too strict
-reportUnknownVariableType = true              # might be too strict
-reportUnknownMemberType = true                # might be too strict
-reportUnknownArgumentType = true              # might be too strict
-reportUnknownParameterType = true             # might be too strict
-reportUnknownLambdaType = false
-reportMissingTypeStubs = "information"
-reportMissingParameterType = false            # ruff's flake8-annotations (ANN) already covers this + gives us more control
-reportIncompatibleUnannotatedOverride = false # https://github.com/DetachHead/basedpyright/issues/1349
-reportUninitializedInstanceVariable = false   # consider enabling
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
 
-executionEnvironments = [
-  { root = "tests", extraPaths = ["."], reportPrivateUsage = false },
-  { root = "docs/examples", extraPaths = ["."], reportUnusedCallResult = false }
-]
+[tool.pyrefly.sub-config.errors]
+implicit-any-parameter = false
+implicitly-defined-attribute = false # unittest style tests
+instance-var-assign = false
+method-assign = false
+protected-access = false
+unannotated-public-return = false
+unannotated-return = false
+
+[[tool.pyrefly.sub-config]]
+matches = "docs/examples/**"
+
+[tool.pyrefly.sub-config.errors]
+unused-call-result = false
 
 [tool.ruff]
 target-version = "py311"
