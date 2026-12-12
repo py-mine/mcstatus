@@ -413,6 +413,83 @@ def test_json_offline_bedrock_exception_group(mock_network_requests: None):
     assert err.getvalue() == ""
 
 
+def test_json_partial_status_only(mock_network_requests: None):
+    """A failing query must not report the server offline when status answered.
+
+    `json` calls the server online if *either* protocol worked, so the half that
+    succeeded is kept, the half that failed is omitted, and no top-level "error"
+    is written: "error" is reserved for "we got nothing at all".
+    """
+    with (
+        patch_stdout_stderr() as (out, err),
+        patch("mcstatus.server.JavaServer.query", side_effect=TimeoutError("query timed out")),
+    ):
+        assert main_under_test(["example.com", "json"]) == 0
+
+    data = json.loads(out.getvalue())
+    assert data["online"] is True
+    assert data["kind"] == "Java"
+    assert "status" in data
+    assert "query" not in data
+    assert "error" not in data
+    assert err.getvalue() == ""
+
+
+def test_json_partial_query_only(mock_network_requests: None):
+    """The mirror image: query answering is proof of life even if the ping fails."""
+    with (
+        patch_stdout_stderr() as (out, err),
+        patch("mcstatus.server.JavaServer.status", side_effect=TimeoutError("status timed out")),
+    ):
+        assert main_under_test(["example.com", "json"]) == 0
+
+    data = json.loads(out.getvalue())
+    assert data["online"] is True
+    assert data["kind"] == "Java"
+    assert "query" in data
+    assert "status" not in data
+    assert "error" not in data
+    assert err.getvalue() == ""
+
+
+def test_json_bedrock_never_queries(mock_network_requests: None):
+    """The query protocol is Java-only, so json must not attempt it for Bedrock."""
+    with (
+        patch_stdout_stderr() as (out, err),
+        patch("mcstatus.server.JavaServer.query") as java_query,
+        patch("mcstatus.server.BedrockServer.query", create=True) as bedrock_query,
+    ):
+        assert main_under_test(["example.com", "--bedrock", "json"]) == 0
+
+    java_query.assert_not_called()
+    bedrock_query.assert_not_called()
+    data = json.loads(out.getvalue())
+    assert data["online"] is True
+    assert data["kind"] == "Bedrock"
+    assert "status" in data
+    assert "query" not in data
+    assert err.getvalue() == ""
+
+
+def test_json_legacy_never_queries(mock_network_requests: None):
+    """Same guard for pre-1.7 servers, which also have no query protocol."""
+    with (
+        patch_stdout_stderr() as (out, err),
+        patch("mcstatus.server.JavaServer.query") as java_query,
+        patch("mcstatus.server.LegacyServer.query", create=True) as legacy_query,
+    ):
+        assert main_under_test(["example.com", "--legacy", "json"]) == 0
+
+    java_query.assert_not_called()
+    legacy_query.assert_not_called()
+    data = json.loads(out.getvalue())
+    assert data["online"] is True
+    assert data["kind"] == "Java (pre-1.7)"
+    assert "status" in data
+    assert "query" not in data
+    assert err.getvalue() == ""
+
+
 def test_ping(mock_network_requests: None):
     with patch_stdout_stderr() as (out, err):
         assert main_under_test(["example.com", "ping"]) == 0
