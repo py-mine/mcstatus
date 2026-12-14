@@ -46,10 +46,10 @@ default-groups = ["dev", "lint", "test", "docs"]
 [dependency-groups]
 dev = ["poethepoet~=0.49.0"]
 lint = [
-  "pre-commit~=4.7.0",
   "ruff~=0.17.0",
   "basedpyright~=1.40.0",
   "typing-extensions~=4.16.0",
+  "prek>=0.6.1",
 ]
 test = [
   "pytest~=9.2.0",
@@ -85,13 +85,13 @@ help = "Runs automatic formatting tools"
 sequence = ["_lint_pyright", "_lint_ruff"]
 help = "Runs linter tools"
 
-[tool.poe.tasks.pre-commit]
-cmd = "pre-commit run --all-files"
+[tool.poe.tasks.prek]
+cmd = "prek run --all-files"
 help = "Executes commit hook checks on all files"
 
 [tool.poe.tasks.release]
 cmd = "uv publish"
-deps = ["pre-commit", "test", "build"]
+deps = ["prek", "test", "build"]
 help = "Requires all the checks to pass before building and publishing"
 
 [tool.poe.tasks.test]
