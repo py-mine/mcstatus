@@ -17,7 +17,7 @@ Setup
    # For Windows PowerShell:
    .venv\Scripts\Activate.ps1
 
-   pre-commit install
+   prek install
 
 In addition to this, you may also want to install ruff and basedpyright plugins for your IDE.
 
