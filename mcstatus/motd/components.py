@@ -148,7 +148,7 @@ class WebColor:
     rgb: tuple[int, int, int]
 
     @classmethod
-    def from_hex(cls, hex: str) -> t.Self:  # ruff: ignore[builtin-argument-shadowing]
+    def from_hex(cls, hex: str) -> t.Self:  # ruff: ignore[builtin-parameter-shadowing]
         """Construct web color using hex color string.
 
         :raises ValueError: Invalid hex color string.

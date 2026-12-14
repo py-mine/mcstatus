@@ -62,7 +62,7 @@ def first_success(funcs: Sequence[Callable[[], T]], *, thread_name_prefix: str =
     def run(index: int, func: Callable[[], T]) -> None:
         try:
             outcomes.put((index, func(), None))
-        except BaseException as exc:  # ruff: ignore[blind-except]
+        except BaseException as exc:  # ruff: ignore[catch-exception-or-base-exception]
             outcomes.put((index, None, exc))
 
     for idx, func in enumerate(funcs):
@@ -117,7 +117,7 @@ async def async_first_success(coros: Sequence[Coroutine[Any, Any, T]], *, task_n
             for task in tasks_done:
                 try:
                     return task.result()
-                except Exception as exc:  # ruff: ignore[blind-except]
+                except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
                     excs[task] = exc
                 except asyncio.CancelledError as exc:
                     excs[task] = ChildCancelledError(task=task, exc=exc)
