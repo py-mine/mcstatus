@@ -35,9 +35,9 @@ def dns_mock(
         qname: dns.name.Name | str,
         rdtype: RdataType | str = RdataType.A,
         rdclass: dns.rdataclass.RdataClass | str = dns.rdataclass.IN,
-        tcp: bool = False,  # ruff: ignore[boolean-default-value-positional-argument]
+        tcp: bool = False,  # ruff: ignore[boolean-positional-parameter-default]
         source: str | None = None,
-        raise_on_no_answer: bool = True,  # ruff: ignore[boolean-default-value-positional-argument]
+        raise_on_no_answer: bool = True,  # ruff: ignore[boolean-positional-parameter-default]
         source_port: int = 0,
         lifetime: float | None = None,
         search: bool | None = None,

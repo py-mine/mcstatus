@@ -139,7 +139,7 @@ class BaseAsyncWriter(ABC):
     async def write_value(self, fmt: FLOAT_FORMATS_TYPE, value: float, /) -> None: ...
 
     @overload
-    async def write_value(self, fmt: Literal[StructFormat.BOOL], value: bool, /) -> None: ...  # ruff: ignore[boolean-type-hint-positional-argument]
+    async def write_value(self, fmt: Literal[StructFormat.BOOL], value: bool, /) -> None: ...  # ruff: ignore[boolean-annotated-positional-parameter]
 
     @overload
     async def write_value(self, fmt: Literal[StructFormat.CHAR], value: bytes, /) -> None: ...
@@ -278,7 +278,7 @@ class BaseSyncWriter(ABC):
     def write_value(self, fmt: FLOAT_FORMATS_TYPE, value: float, /) -> None: ...
 
     @overload
-    def write_value(self, fmt: Literal[StructFormat.BOOL], value: bool, /) -> None: ...  # ruff: ignore[boolean-type-hint-positional-argument]
+    def write_value(self, fmt: Literal[StructFormat.BOOL], value: bool, /) -> None: ...  # ruff: ignore[boolean-annotated-positional-parameter]
 
     @overload
     def write_value(self, fmt: Literal[StructFormat.CHAR], value: bytes, /) -> None: ...
