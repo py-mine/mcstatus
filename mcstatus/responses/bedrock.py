@@ -39,11 +39,11 @@ class BedrockStatusResponse(BaseStatusResponse):
         :return: :class:`BedrockStatusResponse` object.
         """
         try:
-            map_name: str | None = decoded_data[7]
+            map_name = decoded_data[7]
         except IndexError:
             map_name = None
         try:
-            gamemode: str | None = decoded_data[8]
+            gamemode = decoded_data[8]
         except IndexError:
             gamemode = None
 
