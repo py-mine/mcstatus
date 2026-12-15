@@ -6,7 +6,7 @@ import json
 import socket
 import sys
 from functools import partial
-from typing import Any, TYPE_CHECKING, TypeAlias, cast
+from typing import Any, TYPE_CHECKING, TypeAlias
 
 import dns.resolver
 
@@ -15,6 +15,8 @@ from mcstatus.responses import JavaStatusResponse
 from mcstatus.server import BedrockServer, BedrockTransport
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mcstatus.motd import Motd
 
 SupportedServers: TypeAlias = JavaServer | LegacyServer | BedrockServer
@@ -195,7 +197,8 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
 
     try:
         server = lookup(args.address)
-        return cast("int", args.func(server))
+        func: Callable[[SupportedServers], int] = args.func
+        return func(server)
     except (socket.gaierror, dns.resolver.NoNameservers, ConnectionError, TimeoutError, ExceptionGroup) as e:
         # catch and hide traceback for expected user-facing errors
         print(f"Error: {e!r}", file=sys.stderr)
