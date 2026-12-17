@@ -13,6 +13,11 @@ from mcstatus.responses import (
 )
 from tests.responses import BaseResponseTest
 
+if t.TYPE_CHECKING:
+    from typing_extensions import override
+else:
+    override = lambda f: f  # ruff: ignore[lambda-assignment]
+
 
 @pytest.fixture(scope="module")
 def build():
@@ -52,6 +57,7 @@ class TestBedrockStatusResponse(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build(build: BedrockStatusResponse) -> BedrockStatusResponse:
         return build
 
@@ -97,6 +103,7 @@ class TestBedrockStatusPlayers(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build(build: BaseStatusResponse) -> BaseStatusPlayers:
         return build.players
 
@@ -108,5 +115,6 @@ class TestBedrockStatusVersion(BaseResponseTest):
 
     @pytest.fixture(scope="class")
     @staticmethod
+    @override
     def build(build: BaseStatusResponse) -> BaseStatusVersion:
         return build.version

@@ -15,6 +15,8 @@ from mcstatus.responses import JavaStatusResponse
 from mcstatus.server import BedrockServer, BedrockTransport
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mcstatus.motd import Motd
 
 SupportedServers: TypeAlias = JavaServer | LegacyServer | BedrockServer
@@ -45,7 +47,7 @@ def _kind(serv: SupportedServers) -> str:
         return "Java"
     if isinstance(serv, LegacyServer):
         return "Java (pre-1.7)"
-    if isinstance(serv, BedrockServer):  # pyright: ignore[reportUnnecessaryIsInstance] # be explicit
+    if isinstance(serv, BedrockServer):
         return "Bedrock"
     raise ValueError(f"unsupported server for kind: {serv}")
 
@@ -195,7 +197,8 @@ def main(argv: list[str] = sys.argv[1:]) -> int:
 
     try:
         server = lookup(args.address)
-        return args.func(server)
+        func: Callable[[SupportedServers], int] = args.func
+        return func(server)
     except (socket.gaierror, dns.resolver.NoNameservers, ConnectionError, TimeoutError, ExceptionGroup) as e:
         # catch and hide traceback for expected user-facing errors
         print(f"Error: {e!r}", file=sys.stderr)

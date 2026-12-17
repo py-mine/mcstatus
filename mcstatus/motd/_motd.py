@@ -42,7 +42,7 @@ class Motd:
     @classmethod
     def parse(
         cls,
-        raw: RawJavaResponseMotd,  # pyright: ignore[reportRedeclaration] # later, we overwrite the type
+        raw: RawJavaResponseMotd,
         *,
         bedrock: bool = False,
     ) -> t.Self:
@@ -64,11 +64,11 @@ class Motd:
             original_raw = raw
 
         if isinstance(raw, list):
-            raw: RawJavaResponseMotdWhenDict = {"extra": raw}
+            raw = t.cast("RawJavaResponseMotdWhenDict", {"extra": raw})
 
         if isinstance(raw, str):
             parsed = cls._parse_as_str(raw, bedrock=bedrock)
-        elif isinstance(raw, dict):  # pyright: ignore[reportUnnecessaryIsInstance]
+        elif isinstance(raw, dict):
             parsed = cls._parse_as_dict(raw, bedrock=bedrock)
         else:
             raise TypeError(f"Expected list, string or dict data, got {raw.__class__!r} ({raw!r}), report this!")

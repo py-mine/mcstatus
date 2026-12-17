@@ -24,14 +24,14 @@ else:
 
 @final
 class MockProtocolFactory(asyncio.Protocol):
-    transport: asyncio.Transport
+    transport: asyncio.Transport  # pyrefly: ignore[uninitialized-instance-variable]
 
     def __init__(self, data_expected_to_receive: bytes, data_to_respond_with: bytes):
         self.data_expected_to_receive = data_expected_to_receive
         self.data_to_respond_with = data_to_respond_with
 
     @override
-    def connection_made(self, transport: asyncio.Transport):  # pyright: ignore[reportIncompatibleMethodOverride]
+    def connection_made(self, transport: asyncio.Transport):  # pyrefly: ignore[bad-override]
         print("connection_made")
         self.transport = transport
 

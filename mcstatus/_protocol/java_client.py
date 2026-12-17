@@ -31,12 +31,12 @@ class _BaseJavaClient(ABC):
     address: Address
     version: int
     """Version of the client."""
-    ping_token: int = None  # pyright: ignore[reportAssignmentType]
+    ping_token: int = None  # pyrefly: ignore[bad-assignment]
     """Token that is used for the request, default is random number."""
 
     def __post_init__(self) -> None:
-        if self.ping_token is None:  # pyright: ignore[reportUnnecessaryComparison]
-            self.ping_token = random.randint(0, (1 << 63) - 1)
+        if self.ping_token is None:
+            self.ping_token = random.randint(0, (1 << 63) - 1)  # pyrefly: ignore[attribute-assign-on-never]
 
     def _build_handshake_packet(self) -> Buffer:
         """Build the initial handshake packet."""
@@ -86,7 +86,7 @@ class _BaseJavaClient(ABC):
 @final
 @dataclass
 class JavaClient(_BaseJavaClient):
-    connection: TCPSocketConnection  # pyright: ignore[reportIncompatibleVariableOverride]
+    connection: TCPSocketConnection  # pyrefly: ignore[bad-override-mutable-attribute]
 
     def handshake(self) -> None:
         """Write the initial handshake packet to the connection."""
@@ -121,7 +121,7 @@ class JavaClient(_BaseJavaClient):
 @final
 @dataclass
 class AsyncJavaClient(_BaseJavaClient):
-    connection: TCPAsyncSocketConnection  # pyright: ignore[reportIncompatibleVariableOverride]
+    connection: TCPAsyncSocketConnection  # pyrefly: ignore[bad-override-mutable-attribute]
 
     async def handshake(self) -> None:
         """Write the initial handshake packet to the connection."""

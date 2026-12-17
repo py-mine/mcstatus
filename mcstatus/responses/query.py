@@ -129,7 +129,7 @@ class QuerySoftware:
             and second is a list of :attr:`plugins`.
         """
         brand = "vanilla"
-        parsed_plugins = []
+        parsed_plugins: list[str] = []
 
         if plugins:
             parts = plugins.split(":", 1)

@@ -51,11 +51,11 @@ class _SocketConnection(BaseSyncConnection, ABC):
 
     def __init__(self) -> None:
         # These will only be None until connect is called, ignore the None type assignment
-        self.socket: socket.socket = None  # pyright: ignore[reportAttributeAccessIssue]
+        self.socket: socket.socket = None  # pyrefly: ignore[bad-assignment]
 
     def close(self) -> None:
         """Close :attr:`.socket`."""
-        if self.socket is not None:  # If initialized  # pyright: ignore[reportUnnecessaryComparison]
+        if self.socket is not None:  # If initialized
             try:
                 self.socket.shutdown(socket.SHUT_RDWR)
             except OSError as exception:  # Socket wasn't connected (nothing to shut down)
@@ -141,8 +141,8 @@ class TCPAsyncSocketConnection(BaseAsyncConnection):
 
     def __init__(self, addr: Address, timeout: float = 3) -> None:
         # These will only be None until connect is called, ignore the None type assignment
-        self.reader: asyncio.StreamReader = None  # pyright: ignore[reportAttributeAccessIssue]
-        self.writer: asyncio.StreamWriter = None  # pyright: ignore[reportAttributeAccessIssue]
+        self.reader: asyncio.StreamReader = None  # pyrefly: ignore[bad-assignment]
+        self.writer: asyncio.StreamWriter = None  # pyrefly: ignore[bad-assignment]
         self.timeout: float = timeout
         self._addr = addr
 
@@ -150,7 +150,7 @@ class TCPAsyncSocketConnection(BaseAsyncConnection):
         """Use :mod:`asyncio` to open a connection to address. Timeout is in seconds."""
         conn = asyncio.open_connection(*self._addr)
         self.reader, self.writer = await asyncio.wait_for(conn, timeout=self.timeout)
-        if self.writer is not None:  # it might be None in unittest # pyright: ignore[reportUnnecessaryComparison]
+        if self.writer is not None:  # it might be None in unittest
             sock: socket.socket = self.writer.transport.get_extra_info("socket")
             sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
@@ -180,7 +180,7 @@ class TCPAsyncSocketConnection(BaseAsyncConnection):
 
     async def close(self) -> None:
         """Close :attr:`.writer`."""
-        if self.writer is not None:  # pyright: ignore[reportUnnecessaryComparison]  # If initialized
+        if self.writer is not None:  # If initialized
             self.writer.close()
             await self.writer.wait_closed()
 
@@ -200,7 +200,7 @@ class UDPAsyncSocketConnection(BaseAsyncConnection):
 
     def __init__(self, addr: Address, timeout: float = 3) -> None:
         # This will only be None until connect is called, ignore the None type assignment
-        self.stream: asyncio_dgram.aio.DatagramClient = None  # pyright: ignore[reportAttributeAccessIssue]
+        self.stream: asyncio_dgram.aio.DatagramClient = None  # pyrefly: ignore[bad-assignment]
         self.timeout: float = timeout
         self._addr = addr
 
@@ -227,7 +227,7 @@ class UDPAsyncSocketConnection(BaseAsyncConnection):
 
     def close(self) -> None:
         """Close :attr:`.stream`."""
-        if self.stream is not None:  # pyright: ignore[reportUnnecessaryComparison]  # If initialized
+        if self.stream is not None:  # If initialized
             self.stream.close()
 
     async def __aenter__(self) -> Self:

@@ -59,7 +59,7 @@ class JavaStatusResponse(BaseStatusResponse):
 
     @override
     @classmethod
-    def build(cls, raw: RawJavaResponse, latency: float = 0) -> Self:
+    def build(cls, raw: RawJavaResponse, latency: float = 0) -> Self:  # pyrefly: ignore[bad-override]
         """Build JavaStatusResponse and check is it valid.
 
         :param raw: Raw response :class:`dict`.

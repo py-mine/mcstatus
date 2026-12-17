@@ -26,7 +26,7 @@ T = TypeVar("T")
 )
 def conn_cls(request: pytest.FixtureRequest) -> ConnectionClass:
     """Provide a parametrized sync/async connection class for each test."""
-    return request.param
+    return request.param  # pyrefly: ignore[no-any-return-explicit]
 
 
 @overload
@@ -43,7 +43,8 @@ async def maybe_await(value: Awaitable[T] | T, /) -> T:
     This keeps test calls explicit and type-checkable for both sync and async IO APIs.
     """
     if isawaitable(value):
-        return await value
+        # https://github.com/pyrefly-org/pyrefly/issues/5963
+        return await value  # pyrefly: ignore[no-any-return-explicit]
     return value
 
 
