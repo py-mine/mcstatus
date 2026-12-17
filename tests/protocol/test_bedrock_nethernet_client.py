@@ -56,7 +56,7 @@ class _NetherNetHandler(BaseHTTPRequestHandler):
             _ = self.wfile.write(b"x" * 70000)
 
     @override
-    def log_message(self, format: str, *args: object) -> None:  # ruff: ignore[builtin-argument-shadowing]
+    def log_message(self, format: str, *args: object) -> None:  # ruff: ignore[builtin-parameter-shadowing]
         pass
 
 

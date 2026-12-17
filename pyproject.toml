@@ -185,17 +185,17 @@ ignore = [
   "missing-todo-link",
   "missing-trailing-comma",
   "multi-line-implicit-string-concatenation",
-  "no-self-use", # Method could be a function, class method, or static method -> https://github.com/astral-sh/ruff/issues/24713
-  "raise-vanilla-args", # Avoid specifying long messages outside the exception class
+  "unused-self", # Method could be a function, class method, or static method -> https://github.com/astral-sh/ruff/issues/24713
+  "raise-exception-with-message", # Avoid specifying long messages outside the exception class
   "suspicious-non-cryptographic-random-usage", # Standard pseudo-random generators are not suitable for cryptographic purposes
   "unnecessary-assign",
 
-  "docstring-missing-exception",
-  "docstring-missing-returns",
-  "docstring-missing-yields",
-  "incorrect-blank-line-before-class",
-  "missing-blank-line-after-last-section",
-  "multi-line-summary-second-line",
+  "undocumented-raised-exception",
+  "missing-docstring-returns-section",
+  "missing-docstring-yields-section",
+  "incorrect-blank-line-before-class-docstring",
+  "missing-blank-line-after-last-docstring-section",
+  "multiline-docstring-summary-on-first-line",
   "undocumented-magic-method",
   "undocumented-public-class",
   "undocumented-public-function",
@@ -209,22 +209,22 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
   "ANN", # flake8-annotations
-  "boolean-type-hint-positional-argument",
+  "boolean-annotated-positional-parameter",
   "import-private-name",
-  "no-self-use",
+  "unused-self",
   "non-empty-init-module",
   "print",
   "private-member-access",
   "too-many-public-methods",
-  "unused-function-argument",
-  "unused-method-argument",
+  "unused-function-parameter",
+  "unused-method-parameter",
 ]
 "docs/**" = [
   "implicit-namespace-package",
 ]
 "docs/examples/code/**" = [
   "FA", # flake8-future-annotations
-  "blind-except",
+  "catch-exception-or-base-exception",
   "print",
   "typing-only-first-party-import",
 ]

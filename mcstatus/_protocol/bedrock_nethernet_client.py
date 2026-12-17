@@ -26,7 +26,7 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Refuse redirects so a queried server cannot point mcstatus at an arbitrary URL."""
 
     @override
-    def redirect_request(self, *args: object, **kwargs: object) -> None:  # ruff: ignore[unused-method-argument]
+    def redirect_request(self, *args: object, **kwargs: object) -> None:  # ruff: ignore[unused-method-parameter]
         return None
 
 
