@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Self, TYPE_CHECKING
+from typing import Self, TYPE_CHECKING, final
 
 from mcstatus.motd import Motd
 from mcstatus.responses.base import BaseStatusPlayers, BaseStatusResponse, BaseStatusVersion
@@ -18,8 +18,9 @@ __all__ = [
 ]
 
 
+@final
 @dataclass(frozen=True)
-class BedrockStatusResponse(BaseStatusResponse):
+class BedrockStatusResponse(BaseStatusResponse[[list[str], float]]):
     """The response object for :meth:`BedrockServer.status() <mcstatus.server.BedrockServer.status>`."""
 
     players: BedrockStatusPlayers
@@ -31,7 +32,7 @@ class BedrockStatusResponse(BaseStatusResponse):
 
     @override
     @classmethod
-    def build(cls, decoded_data: list[str], latency: float) -> Self:  # pyrefly: ignore[bad-override]
+    def build(cls, decoded_data: list[str], latency: float) -> Self:
         """Build BaseStatusResponse and check is it valid.
 
         :param decoded_data: Raw decoded response object.
@@ -64,11 +65,13 @@ class BedrockStatusResponse(BaseStatusResponse):
         )
 
 
+@final
 @dataclass(frozen=True)
 class BedrockStatusPlayers(BaseStatusPlayers):
     """Class for storing information about players on the server."""
 
 
+@final
 @dataclass(frozen=True)
 class BedrockStatusVersion(BaseStatusVersion):
     """A class for storing version information."""

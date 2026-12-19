@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Self, TYPE_CHECKING
+from typing import Self, TYPE_CHECKING, final
 
 from mcstatus.motd import Motd
 from mcstatus.responses.base import BaseStatusPlayers, BaseStatusResponse, BaseStatusVersion
@@ -22,8 +22,9 @@ __all__ = [
 ]
 
 
+@final
 @dataclass(frozen=True)
-class JavaStatusResponse(BaseStatusResponse):
+class JavaStatusResponse(BaseStatusResponse[["RawJavaResponse", float]]):
     """The response object for :meth:`JavaServer.status() <mcstatus.server.JavaServer.status>`."""
 
     raw: RawJavaResponse
@@ -59,7 +60,7 @@ class JavaStatusResponse(BaseStatusResponse):
 
     @override
     @classmethod
-    def build(cls, raw: RawJavaResponse, latency: float = 0) -> Self:  # pyrefly: ignore[bad-override]
+    def build(cls, raw: RawJavaResponse, latency: float = 0) -> Self:
         """Build JavaStatusResponse and check is it valid.
 
         :param raw: Raw response :class:`dict`.
@@ -87,6 +88,7 @@ class JavaStatusResponse(BaseStatusResponse):
         )
 
 
+@final
 @dataclass(frozen=True)
 class JavaStatusPlayers(BaseStatusPlayers):
     """Class for storing information about players on the server."""
@@ -151,6 +153,7 @@ class JavaStatusPlayer:
         return cls(name=raw["name"], id=raw["id"])
 
 
+@final
 @dataclass(frozen=True)
 class JavaStatusVersion(BaseStatusVersion):
     """A class for storing version information."""

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
-from typing import Any, Self, TYPE_CHECKING
+from typing import Any, Generic, ParamSpec, Self, TYPE_CHECKING
 
 if TYPE_CHECKING:
     from mcstatus.motd import Motd
@@ -13,9 +13,11 @@ __all__ = [
     "BaseStatusVersion",
 ]
 
+P = ParamSpec("P")
+
 
 @dataclass(frozen=True)
-class BaseStatusResponse(ABC):
+class BaseStatusResponse(ABC, Generic[P]):
     """Class for storing shared data from a status response."""
 
     players: BaseStatusPlayers
@@ -37,7 +39,7 @@ class BaseStatusResponse(ABC):
 
     @classmethod
     @abstractmethod
-    def build(cls, *args: Any, **kwargs: Any) -> Self:
+    def build(cls, *args: P.args, **kwargs: P.kwargs) -> Self:
         """Build BaseStatusResponse and check is it valid.
 
         :param args: Arguments in specific realisation.

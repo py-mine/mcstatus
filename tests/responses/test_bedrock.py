@@ -104,7 +104,7 @@ class TestBedrockStatusPlayers(BaseResponseTest):
     @pytest.fixture(scope="class")
     @staticmethod
     @override
-    def build(build: BaseStatusResponse) -> BaseStatusPlayers:
+    def build(build: BaseStatusResponse[...]) -> BaseStatusPlayers:
         return build.players
 
 
@@ -116,5 +116,5 @@ class TestBedrockStatusVersion(BaseResponseTest):
     @pytest.fixture(scope="class")
     @staticmethod
     @override
-    def build(build: BaseStatusResponse) -> BaseStatusVersion:
+    def build(build: BaseStatusResponse[...]) -> BaseStatusVersion:
         return build.version
