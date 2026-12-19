@@ -45,20 +45,20 @@ class BaseResponseTest(abc.ABC):
 
     @abc.abstractmethod
     @pytest.fixture(scope="class")
-    def build(self) -> BaseStatusResponse: ...
+    def build(self) -> BaseStatusResponse[...]: ...
 
     # implementations for tests
 
-    def test_values_of_attributes(self, build: BaseStatusResponse, field: str, value: Any) -> None:
+    def test_values_of_attributes(self, build: BaseStatusResponse[...], field: str, value: Any) -> None:
         assert getattr(build, field) == value
 
-    def test_types_of_attributes(self, build: BaseStatusResponse, field: str, type_: type) -> None:
+    def test_types_of_attributes(self, build: BaseStatusResponse[...], field: str, type_: type) -> None:
         assert isinstance(getattr(build, field), type_)
 
-    def test_attribute_in(self, build: BaseStatusResponse, field: str) -> None:
+    def test_attribute_in(self, build: BaseStatusResponse[...], field: str) -> None:
         assert hasattr(build, field)
 
-    def test_optional_field_turns_into_none(self, build: BaseStatusResponse, to_remove: str, attribute_name: str) -> None:
+    def test_optional_field_turns_into_none(self, build: BaseStatusResponse[...], to_remove: str, attribute_name: str) -> None:
         assert self.OPTIONAL_FIELDS is not None
         raw = self.OPTIONAL_FIELDS[1]
         del raw[to_remove]
