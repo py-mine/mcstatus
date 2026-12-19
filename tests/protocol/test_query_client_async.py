@@ -8,7 +8,7 @@ from tests.protocol.helpers import AsyncDatagramConnection, async_decorator
 class TestAsyncQueryClient:
     def setup_method(self):
         self.connection = AsyncDatagramConnection()
-        self.query_client = AsyncQueryClient(self.connection)  # pyright: ignore[reportArgumentType]
+        self.query_client = AsyncQueryClient(self.connection)  # pyrefly: ignore[bad-argument-type]
 
     def test_handshake(self):
         self.connection.receive(bytearray.fromhex("090000000035373033353037373800"))

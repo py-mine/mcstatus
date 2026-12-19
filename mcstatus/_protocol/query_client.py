@@ -109,7 +109,7 @@ class _BaseQueryClient(ABC):
 @final
 @dataclass
 class QueryClient(_BaseQueryClient):
-    connection: UDPSocketConnection  # pyright: ignore[reportIncompatibleVariableOverride]
+    connection: UDPSocketConnection  # pyrefly: ignore[bad-override-mutable-attribute]
 
     @override
     def _read_packet(self) -> Buffer:
@@ -136,7 +136,7 @@ class QueryClient(_BaseQueryClient):
 @final
 @dataclass
 class AsyncQueryClient(_BaseQueryClient):
-    connection: UDPAsyncSocketConnection  # pyright: ignore[reportIncompatibleVariableOverride]
+    connection: UDPAsyncSocketConnection  # pyrefly: ignore[bad-override-mutable-attribute]
 
     @override
     async def _read_packet(self) -> Buffer:

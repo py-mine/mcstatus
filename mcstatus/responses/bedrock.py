@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Self, TYPE_CHECKING
+from typing import Self, TYPE_CHECKING
 
 from mcstatus.motd import Motd
 from mcstatus.responses.base import BaseStatusPlayers, BaseStatusResponse, BaseStatusVersion
@@ -31,7 +31,7 @@ class BedrockStatusResponse(BaseStatusResponse):
 
     @override
     @classmethod
-    def build(cls, decoded_data: list[Any], latency: float) -> Self:
+    def build(cls, decoded_data: list[str], latency: float) -> Self:  # pyrefly: ignore[bad-override]
         """Build BaseStatusResponse and check is it valid.
 
         :param decoded_data: Raw decoded response object.

@@ -42,13 +42,13 @@ repos:
 
   - repo: local
     hooks:
-      - id: basedpyright
-        name: Basedpyright
-        description: Run basedpyright type checker
-        entry: basedpyright
+      - id: pyrefly
+        name: Pyrefly
+        description: Run pyrefly type checker
+        entry: pyrefly check
         language: system
         types: [python]
-        pass_filenames: false # basedpyright runs for the entire project, it can't run for single files
+        pass_filenames: false
 
   - repo: local
     hooks:

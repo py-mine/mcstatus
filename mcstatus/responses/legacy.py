@@ -28,7 +28,7 @@ class LegacyStatusResponse(BaseStatusResponse):
 
     @override
     @classmethod
-    def build(cls, decoded_data: list[str], latency: float) -> Self:
+    def build(cls, decoded_data: list[str], latency: float) -> Self:  # pyrefly: ignore[bad-override]
         """Build BaseStatusResponse and check is it valid.
 
         :param decoded_data: Raw decoded response object.

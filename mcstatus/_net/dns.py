@@ -119,7 +119,7 @@ def resolve_srv_record(query_name: str, lifetime: float | None = None) -> tuple[
     # does actually point to multiple IPs, we just pick the first one
     record = cast("SRVRecordAnswer", answer[0])
     host = str(record.target).rstrip(".")
-    port = int(record.port)
+    port = record.port
     return host, port
 
 
@@ -133,7 +133,7 @@ async def async_resolve_srv_record(query_name: str, lifetime: float | None = Non
     # does actually point to multiple IPs, we just pick the first one
     record = cast("SRVRecordAnswer", answer[0])
     host = str(record.target).rstrip(".")
-    port = int(record.port)
+    port = record.port
     return host, port
 
 

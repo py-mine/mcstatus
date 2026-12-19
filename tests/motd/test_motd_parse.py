@@ -155,7 +155,7 @@ class TestMotdParse:
             TypeError,
             match=f"^Expected list, string or dict data, got <class 'object'> \\({obj!r}\\), report this!$",
         ):
-            _ = Motd.parse(obj)  # pyright: ignore[reportArgumentType]
+            _ = Motd.parse(obj)  # pyrefly: ignore[bad-argument-type]
 
     def test_parse_invalid_color(self):
         with pytest.raises(ValueError, match=r"^Unable to parse color: 'a', report this!$"):
