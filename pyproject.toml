@@ -49,7 +49,7 @@ lint = [
   "pyrefly~=1.6.0.dev4",
   "ruff~=0.17.0",
   "typing-extensions~=4.16.0",
-  "prek>=0.6.1",
+  "prek~=0.6.1",
 ]
 test = [
   "pytest~=9.2.0",
