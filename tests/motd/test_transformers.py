@@ -10,6 +10,9 @@ from mcstatus.motd import Motd
 from mcstatus.motd._transformers import _NothingTransformer
 from mcstatus.responses._raw import RawJavaResponseMotd
 
+if typing.TYPE_CHECKING:
+    from mcstatus.motd.components import ParsedMotdComponent
+
 MotdParseFunc: typing.TypeAlias = Callable[[RawJavaResponseMotd], str]
 MotdParseFuncBedrockFlag: typing.TypeAlias = Callable[[RawJavaResponseMotd, bool], str]
 
@@ -123,8 +126,63 @@ class TestMotdHTML:
         motd = Motd.parse("Some cool\ntext")
         assert motd.to_html() == "<p>Some cool<br>text</p>"
 
+    @pytest.mark.parametrize("bedrock", [False, True])
+    @pytest.mark.parametrize(
+        ("parsed_motd", "expected_html"),
+        [
+            (['<script title="\'">'], "<p>&lt;script title=&quot;&#x27;&quot;&gt;</p>"),
+            (['<script title="<script>">'], "<p>&lt;script title=&quot;&lt;script&gt;&quot;&gt;</p>"),
+            (["&lt;script&gt;\n"], "<p>&amp;lt;script&amp;gt;<br></p>"),
+        ],
+    )
+    def test_escapes_untrusted_text(self, bedrock: bool, parsed_motd: list[ParsedMotdComponent], expected_html: str):
+        motd = Motd(parsed_motd, raw="", bedrock=bedrock)
+        assert motd.to_html() == expected_html
+
+    @pytest.mark.parametrize("bedrock", [False, True])
+    @pytest.mark.parametrize(
+        ("raw_motd", "expected_html"),
+        [
+            ("§l<img>\n", "<p><b>&lt;img&gt;<br></b></p>"),
+            ("before §l<script>§r after", "<p>before <b>&lt;script&gt;</b> after</p>"),
+        ],
+    )
+    def test_escapes_parsed_text_with_formatting(self, bedrock: bool, raw_motd: str, expected_html: str):
+        assert Motd.parse(raw_motd, bedrock=bedrock).to_html() == expected_html
+
 
 class TestMotdAnsi:
+    @pytest.mark.parametrize("bedrock", [False, True])
+    @pytest.mark.parametrize(
+        ("parsed_motd", "expected_ansi"),
+        [
+            (["safe", "".join(chr(code) for code in range(0x20) if code not in {9, 10}), "end"], "\033[0msafeend\033[0m"),
+            (["safe", "".join(chr(code) for code in range(0x7F, 0xA0)), "end"], "\033[0msafeend\033[0m"),
+            (["\n\t\U0001f469\u200d\U0001f4bb\u00a0end"], "\033[0m\n\t\U0001f469\u200d\U0001f4bb\u00a0end\033[0m"),
+            (["\x1b", "[31m"], "\033[0m[31m\033[0m"),
+            (["\033[0mtest\033[0m"], "\033[0m[0mtest[0m\033[0m"),
+        ],
+    )
+    def test_strips_terminal_controls_from_text(
+        self,
+        bedrock: bool,
+        parsed_motd: list[ParsedMotdComponent],
+        expected_ansi: str,
+    ):
+        motd = Motd(parsed_motd, raw="", bedrock=bedrock)
+        assert motd.to_ansi() == expected_ansi
+
+    @pytest.mark.parametrize("bedrock", [False, True])
+    @pytest.mark.parametrize(
+        ("raw_motd", "expected_ansi"),
+        [
+            ("§lhello\x1b[31m", "\033[0m\033[1mhello[31m\033[0m"),
+            ("§lhello\x9b31m§rworld", "\033[0m\033[1mhello31m\033[0mworld\033[0m"),
+        ],
+    )
+    def test_preserves_generated_formatting(self, bedrock: bool, raw_motd: str, expected_ansi: str):
+        assert Motd.parse(raw_motd, bedrock=bedrock).to_ansi() == expected_ansi
+
     @pytest.fixture(scope="class")
     @staticmethod
     def result() -> MotdParseFuncBedrockFlag:
