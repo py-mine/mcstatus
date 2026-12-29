@@ -56,12 +56,6 @@ class _SocketConnection(BaseSyncConnection, ABC):
     def close(self) -> None:
         """Close :attr:`.socket`."""
         if self.socket is not None:  # If initialized
-            try:
-                self.socket.shutdown(socket.SHUT_RDWR)
-            except OSError as exception:  # Socket wasn't connected (nothing to shut down)
-                if exception.errno != errno.ENOTCONN:
-                    raise
-
             self.socket.close()
 
     def __enter__(self) -> Self:
@@ -97,6 +91,18 @@ class TCPSocketConnection(_SocketConnection):
     def write(self, data: bytes | bytearray, /) -> None:
         """Send data on :attr:`.socket`."""
         self.socket.sendall(data)
+
+    @override
+    def close(self) -> None:
+        """Gracefully shut down and close :attr:`.socket`."""
+        if self.socket is not None:  # If initialized
+            try:
+                self.socket.shutdown(socket.SHUT_RDWR)
+            except OSError as exception:  # Socket wasn't connected (nothing to shut down)
+                if exception.errno != errno.ENOTCONN:
+                    raise
+            finally:
+                super().close()
 
 
 @final

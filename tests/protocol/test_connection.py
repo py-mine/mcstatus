@@ -1,3 +1,5 @@
+import errno
+import socket
 from collections.abc import Iterator
 from typing import cast, final
 from unittest.mock import Mock, patch
@@ -300,6 +302,40 @@ class TestTCPSocketConnection:
 
         cast("Mock", connection.socket.sendall).assert_called_once_with(bytearray.fromhex("7FAA"))
 
+    def test_close(self):
+        shutdown_mock = Mock()
+        close_mock = Mock()
+        mock_socket = Mock(shutdown=shutdown_mock, close=close_mock)
+        with patch("socket.create_connection", return_value=mock_socket), TCPSocketConnection(Address("localhost", 1234)):
+            pass
+
+        shutdown_mock.assert_called_once_with(socket.SHUT_RDWR)
+        close_mock.assert_called_once_with()
+
+    def test_close_ignores_enotconn(self):
+        shutdown_mock = Mock(side_effect=OSError(errno.ENOTCONN, "Transport endpoint is not connected"))
+        close_mock = Mock()
+        mock_socket = Mock(shutdown=shutdown_mock, close=close_mock)
+        with patch("socket.create_connection", return_value=mock_socket), TCPSocketConnection(Address("localhost", 1234)):
+            pass
+
+        shutdown_mock.assert_called_once_with(socket.SHUT_RDWR)
+        close_mock.assert_called_once_with()
+
+    def test_close_reraises_other_oserror(self):
+        shutdown_mock = Mock(side_effect=OSError(errno.ECONNRESET, "Connection reset by peer"))
+        close_mock = Mock()
+        mock_socket = Mock(shutdown=shutdown_mock, close=close_mock)
+        with (
+            patch("socket.create_connection", return_value=mock_socket),
+            pytest.raises(OSError, match="Connection reset by peer"),
+            TCPSocketConnection(Address("localhost", 1234)),
+        ):
+            pass
+
+        shutdown_mock.assert_called_once_with(socket.SHUT_RDWR)
+        close_mock.assert_called_once_with()
+
 
 class TestUDPSocketConnection:
     @pytest.fixture(scope="class")
@@ -336,3 +372,13 @@ class TestUDPSocketConnection:
             bytearray.fromhex("7FAA"),
             Address("127.0.0.1", 1234),
         )
+
+    def test_close_does_not_shutdown(self):
+        shutdown_mock = Mock()
+        close_mock = Mock()
+        mock_socket = Mock(shutdown=shutdown_mock, close=close_mock)
+        with patch("socket.socket", return_value=mock_socket), UDPSocketConnection(Address("127.0.0.1", 1234)):
+            pass
+
+        shutdown_mock.assert_not_called()
+        close_mock.assert_called_once_with()
