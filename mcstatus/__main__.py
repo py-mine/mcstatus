@@ -93,7 +93,7 @@ def status_cmd(server: SupportedServers) -> int:
     print(escape_ansii(f"version: {_kind(server)} {response.version.name} (protocol {response.version.protocol})"))
     print(f"motd:{_motd(response.motd)}")
     print(escape_ansii(f"players: {response.players.online}/{response.players.max}{player_sample}"))
-    print(escape_ansii(f"ping: {response.latency:.2f} ms"))
+    print(f"ping: {response.latency:.2f} ms")
     return 0
 
 
