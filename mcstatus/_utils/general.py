@@ -41,6 +41,6 @@ def or_none(*args: T) -> T | None:
     return None
 
 
-def escape_ansii(text: str) -> str:
+def escape_ansi(text: str) -> str:
     """Drop control characters (Cc unicode category) to prevent malicious text."""
     return "".join(char for char in text if char in "\n\t" or unicodedata.category(char) != "Cc")

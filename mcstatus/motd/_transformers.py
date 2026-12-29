@@ -4,7 +4,7 @@ import abc
 import html
 import typing as t
 
-from mcstatus._utils.general import escape_ansii
+from mcstatus._utils.general import escape_ansi
 from mcstatus.motd.components import (
     AnyFormatting,
     AnyMinecraftColor,
@@ -312,4 +312,4 @@ class AnsiTransformer(PlainTransformer):
 
     @override
     def _handle_str(self, element: str, /) -> str:
-        return escape_ansii(element)
+        return escape_ansi(element)
