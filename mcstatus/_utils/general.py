@@ -1,3 +1,4 @@
+import unicodedata
 from typing import TypeVar
 
 __all__ = ["or_none"]
@@ -38,3 +39,8 @@ def or_none(*args: T) -> T | None:
         if arg is not None:
             return arg
     return None
+
+
+def escape_ansi(text: str) -> str:
+    """Drop control characters (Cc unicode category) to prevent malicious text."""
+    return "".join(char for char in text if char in "\n\t" or unicodedata.category(char) != "Cc")

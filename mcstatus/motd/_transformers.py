@@ -3,8 +3,8 @@ from __future__ import annotations
 import abc
 import html
 import typing as t
-import unicodedata
 
+from mcstatus._utils.general import escape_ansi
 from mcstatus.motd.components import (
     AnyFormatting,
     AnyMinecraftColor,
@@ -312,6 +312,4 @@ class AnsiTransformer(PlainTransformer):
 
     @override
     def _handle_str(self, element: str, /) -> str:
-        # Drop control characters (Cc unicode category) to prevent a
-        # malicious motd from injecting terminal / ANSI control codes.
-        return "".join(char for char in element if char in "\n\t" or unicodedata.category(char) != "Cc")
+        return escape_ansi(element)
