@@ -11,6 +11,7 @@ from typing import Any, TYPE_CHECKING, TypeAlias
 import dns.resolver
 
 from mcstatus import JavaServer, LegacyServer
+from mcstatus._utils.general import escape_ansii
 from mcstatus.responses import JavaStatusResponse
 from mcstatus.server import BedrockServer, BedrockTransport
 
@@ -89,10 +90,10 @@ def status_cmd(server: SupportedServers) -> int:
     else:
         player_sample = ""
 
-    print(f"version: {_kind(server)} {response.version.name} (protocol {response.version.protocol})")
+    print(escape_ansii(f"version: {_kind(server)} {response.version.name} (protocol {response.version.protocol})"))
     print(f"motd:{_motd(response.motd)}")
-    print(f"players: {response.players.online}/{response.players.max}{player_sample}")
-    print(f"ping: {response.latency:.2f} ms")
+    print(escape_ansii(f"players: {response.players.online}/{response.players.max}{player_sample}"))
+    print(escape_ansii(f"ping: {response.latency:.2f} ms"))
     return 0
 
 
@@ -138,11 +139,11 @@ def query_cmd(server: SupportedServers) -> int:
         print(QUERY_FAIL_WARNING, file=sys.stderr)
         return 1
 
-    print(f"host: {response.raw['hostip']}:{response.raw['hostport']}")
-    print(f"software: {_kind(server)} {response.software.version} {response.software.brand}")
+    print(escape_ansii(f"host: {response.raw['hostip']}:{response.raw['hostport']}"))
+    print(escape_ansii(f"software: {_kind(server)} {response.software.version} {response.software.brand}"))
     print(f"motd:{_motd(response.motd)}")
-    print(f"plugins: {response.software.plugins}")
-    print(f"players: {response.players.online}/{response.players.max} {response.players.list}")
+    print(escape_ansii(f"plugins: {response.software.plugins}"))
+    print(escape_ansii(f"players: {response.players.online}/{response.players.max} {response.players.list}"))
     return 0
 
 
