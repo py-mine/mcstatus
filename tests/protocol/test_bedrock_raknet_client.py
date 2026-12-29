@@ -1,8 +1,5 @@
-import gc
 import socket
-import struct
 import sys
-import threading
 import time
 from unittest import mock
 
@@ -12,15 +9,16 @@ from mcstatus._net.address import Address
 from mcstatus._protocol.bedrock_raknet_client import BedrockRakNetClient
 from mcstatus.responses import BedrockStatusResponse
 
+PONG = (
+    b"\x1c\x00\x00\x00\x00\x00\x00\x00\x004GT\x00\xb8\x83D\xde\x00\xff\xff\x00\xfe\xfe\xfe\xfe\xfd\xfd\xfd\xfd"
+    b"\x124Vx\x00wMCPE;\xc2\xa7r\xc2\xa74G\xc2\xa7r\xc2\xa76a\xc2\xa7r\xc2\xa7ey\xc2\xa7r\xc2\xa72B\xc2\xa7r\xc2"
+    b"\xa71o\xc2\xa7r\xc2\xa79w\xc2\xa7r\xc2\xa7ds\xc2\xa7r\xc2\xa74e\xc2\xa7r\xc2\xa76r;422;;1;69;376707197539105"
+    b"3022;;Default;1;19132;-1;"
+)
+
 
 def test_bedrock_response_is_expected_type():
-    data = (
-        b"\x1c\x00\x00\x00\x00\x00\x00\x00\x004GT\x00\xb8\x83D\xde\x00\xff\xff\x00\xfe\xfe\xfe\xfe\xfd\xfd\xfd\xfd"
-        b"\x124Vx\x00wMCPE;\xc2\xa7r\xc2\xa74G\xc2\xa7r\xc2\xa76a\xc2\xa7r\xc2\xa7ey\xc2\xa7r\xc2\xa72B\xc2\xa7r\xc2"
-        b"\xa71o\xc2\xa7r\xc2\xa79w\xc2\xa7r\xc2\xa7ds\xc2\xa7r\xc2\xa74e\xc2\xa7r\xc2\xa76r;422;;1;69;376707197539105"
-        b"3022;;Default;1;19132;-1;"
-    )
-    parsed = BedrockRakNetClient.parse_response(data, 1)
+    parsed = BedrockRakNetClient.parse_response(PONG, 1)
     assert isinstance(parsed, BedrockStatusResponse)
 
 
@@ -66,85 +64,40 @@ async def test_async_latency_is_real_number():
         assert mocked_parse_response.call_args[0][1] >= 1
 
 
-_RAKNET_TEST_PAYLOAD = b"MCPE;Test;422;1.18.100500;1;69;1;world;Survival;"
+@pytest.mark.parametrize(
+    ("family", "target"),
+    [
+        (socket.AF_INET, ("127.0.0.1", 19132)),
+        (socket.AF_INET6, ("fe80::1", 19132, 0, 3)),
+    ],
+)
+def test_status_uses_resolved_address(family: socket.AddressFamily, target: tuple[str, int] | tuple[str, int, int, int]):
+    """Use the system resolver's datagram family and complete socket address."""
+    client = BedrockRakNetClient(Address("bedrock.test", 19132))
+    record = (family, socket.SOCK_DGRAM, socket.IPPROTO_UDP, "", target)
+    with (
+        mock.patch.object(socket, "getaddrinfo", return_value=[record]) as resolve,
+        mock.patch.object(socket, "socket") as factory,
+    ):
+        sock = factory.return_value.__enter__.return_value
+        sock.recvfrom.return_value = (PONG, target)
+        response = client.read_status()
+
+    resolve.assert_called_once_with("bedrock.test", 19132, type=socket.SOCK_DGRAM)
+    factory.assert_called_once_with(family, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    sock.sendto.assert_called_once_with(client.request_status_data, target)
+    assert response.version.protocol == 422
 
 
-def _raknet_pong() -> bytes:
-    """Build a RakNet unconnected pong carrying :data:`_RAKNET_TEST_PAYLOAD`."""
-    return (
-        b"\x1c"
-        + bytes(8)
-        + bytes(8)
-        + bytes.fromhex("00ffff00fefefefefdfdfdfd12345678")
-        + struct.pack(">H", len(_RAKNET_TEST_PAYLOAD))
-        + _RAKNET_TEST_PAYLOAD
-    )
-
-
-def test_status_from_ipv6_address():
-    """RakNet must take its socket family from the address it was given (#1237).
-
-    The datagram socket used to be hardcoded to ``AF_INET``, so an IPv6
-    address failed inside ``sendto`` with ``gaierror`` before a single packet
-    left the process: not a timeout, not a refusal, but a resolution failure
-    for an address that was already an IP literal.
-    """
-    try:
-        listener = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
-        listener.bind(("::1", 0))
-    except OSError:
-        pytest.skip("host has no IPv6 loopback")
-
-    port = listener.getsockname()[1]
-    pong = _raknet_pong()
-
-    def serve():
-        try:
-            _data, addr = listener.recvfrom(2048)
-            _ = listener.sendto(pong, addr)
-        except OSError:  # the listener is closed when the test ends
-            return
-
-    thread = threading.Thread(target=serve, daemon=True)
-    thread.start()
-    try:
-        status = BedrockRakNetClient(Address("::1", port)).read_status()
-    finally:
-        listener.close()
-        thread.join(timeout=5)
-
-    assert status.version.protocol == 422
-    assert status.motd.to_plain() == "Test"
-
-
-@pytest.mark.filterwarnings("always::ResourceWarning")
-def test_status_releases_its_socket(recwarn: pytest.WarningsRecorder):
-    """The RakNet client must close the datagram socket it opens.
-
-    Closing was left to the garbage collector, so every status call held a
-    descriptor until collection and emitted a ``ResourceWarning`` -- invisible
-    in a test, a slow leak in a long-running poller.
-    """
-    listener = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    listener.bind(("127.0.0.1", 0))
-    port = listener.getsockname()[1]
-    pong = _raknet_pong()
-
-    def serve():
-        try:
-            _data, addr = listener.recvfrom(2048)
-            _ = listener.sendto(pong, addr)
-        except OSError:  # the listener is closed when the test ends
-            return
-
-    thread = threading.Thread(target=serve, daemon=True)
-    thread.start()
-    try:
-        _ = BedrockRakNetClient(Address("127.0.0.1", port)).read_status()
-        _ = gc.collect()
-    finally:
-        listener.close()
-        thread.join(timeout=5)
-
-    leaked = [w for w in recwarn if issubclass(w.category, ResourceWarning) and "unclosed" in str(w.message)]
-    assert not leaked, [str(w.message) for w in leaked]
+def test_status_closes_socket_on_timeout():
+    """The client must close its datagram socket even when the server does not reply."""
+    client = BedrockRakNetClient(Address("127.0.0.1", 19132))
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        with (
+            mock.patch.object(socket, "socket", return_value=sock),
+            mock.patch.object(type(sock), "sendto", return_value=len(client.request_status_data)),
+            mock.patch.object(type(sock), "recvfrom", side_effect=TimeoutError),
+            pytest.raises(TimeoutError),
+        ):
+            _ = client.read_status()
+        assert sock.fileno() == -1
