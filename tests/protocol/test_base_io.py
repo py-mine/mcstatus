@@ -43,8 +43,7 @@ async def maybe_await(value: Awaitable[T] | T, /) -> T:
     This keeps test calls explicit and type-checkable for both sync and async IO APIs.
     """
     if isawaitable(value):
-        # https://github.com/pyrefly-org/pyrefly/issues/5963
-        return await value  # pyrefly: ignore[no-any-return-explicit]
+        return await value
     return value
 
 
