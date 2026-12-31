@@ -44,11 +44,12 @@ class BedrockRakNetClient:
         return self.parse_response(data, (end - start) * 1000)
 
     def _read_status(self) -> bytes:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.settimeout(self.timeout)
-
-        _ = s.sendto(self.request_status_data, self.address)
-        data, _ = s.recvfrom(2048)
+        # Keep the system resolver's address order, hosts file and IPv6 scope ID.
+        family, kind, proto, _, target = socket.getaddrinfo(*self.address, type=socket.SOCK_DGRAM)[0]
+        with socket.socket(family, kind, proto) as s:
+            s.settimeout(self.timeout)
+            _ = s.sendto(self.request_status_data, target)
+            data, _ = s.recvfrom(2048)
 
         return data
 
