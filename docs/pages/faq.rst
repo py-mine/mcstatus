@@ -80,3 +80,39 @@ encoded PNG image. If you wish to save this image into a file, this is how:
 
     See `How to display Base64 image <https://stackoverflow.com/questions/8499633>`_
     and `Base64 Images: Support table <https://caniuse.com/atob-btoa>`_.
+
+
+Why do I get ``RuntimeError: Event loop is closed`` on Windows?
+---------------------------------------------------------------
+
+When using async methods (such as :meth:`~mcstatus.server.JavaServer.async_status`)
+on Windows, Python's default ``ProactorEventLoop`` can raise
+``RuntimeError: Event loop is closed`` during interpreter shutdown while
+closing transports (see `encode/httpx#914
+<https://github.com/encode/httpx/issues/914#issuecomment-622586610>`_).
+
+As a workaround, use ``SelectorEventLoop`` instead. On Python 3.12 and newer,
+pass ``loop_factory`` to :func:`asyncio.run`:
+
+.. code-block:: python
+
+    import asyncio
+    from mcstatus import JavaServer
+
+    async def main() -> None:
+        server = await JavaServer.async_lookup("example.com")
+        status = await server.async_status()
+        print(status.players.online)
+
+    asyncio.run(main(), loop_factory=asyncio.SelectorEventLoop)
+
+On older Python versions, set the event loop policy before calling
+:func:`asyncio.run`:
+
+.. code-block:: python
+
+    import asyncio
+    import sys
+
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
