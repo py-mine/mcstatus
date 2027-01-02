@@ -1,4 +1,6 @@
+import socket
 import sys
+import threading
 import time
 from unittest import mock
 
@@ -60,3 +62,33 @@ async def test_async_latency_is_real_number():
 
         # we slept 1ms, so this should be always ~1.
         assert mocked_parse_response.call_args[0][1] >= 1
+
+
+@pytest.mark.parametrize(("family", "host"), [(socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")])
+def test_read_status_supports_ipv4_and_ipv6(family: socket.AddressFamily, host: str):
+    """``_read_status`` should select a matching address family for both IPv4 and IPv6."""
+    payload = b"\x1c" + b"\x00" * 32 + b"\x00\x04MCPE"
+    try:
+        server = socket.socket(family, socket.SOCK_DGRAM)
+        server.bind((host, 0))
+    except OSError:
+        pytest.skip(f"{host} is not available in this environment")
+
+    port = server.getsockname()[1]
+    server.settimeout(2)
+
+    def reply():
+        try:
+            _, client_addr = server.recvfrom(2048)
+            server.sendto(payload, client_addr)
+        finally:
+            server.close()
+
+    thread = threading.Thread(target=reply, daemon=True)
+    thread.start()
+
+    client = BedrockRakNetClient(Address(host, port), timeout=2)
+    try:
+        assert client._read_status() == payload
+    finally:
+        thread.join(timeout=2)
